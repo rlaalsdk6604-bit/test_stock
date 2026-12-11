@@ -51,19 +51,22 @@ def pct_rank(values: dict[str, float], higher_is_better: bool) -> dict[str, floa
     return {k: 1 - i / (n - 1) for i, (k, _) in enumerate(items)}
 
 
-def get_json(url: str, params: dict, retries: int = 3) -> dict:
+def get_json(url: str, params: dict, retries: int = 5) -> dict:
+    last = None
     for i in range(retries):
+        # 공공데이터포털은 해외(GitHub 서버)에서 https 연결이 간헐적으로 끊겨 http로도 시도
+        u = url.replace("https://", "http://") if (i % 2 == 1 and "data.go.kr" in url) else url
         try:
-            r = requests.get(url, params=params, timeout=30)
+            r = requests.get(u, params=params, timeout=(20, 60))
             if r.status_code != 200 or not r.text.lstrip().startswith("{"):
                 # 키는 출력하지 않고 응답 본문 앞부분만 보여 줌
                 raise RuntimeError(f"HTTP {r.status_code}: {r.text[:300]}")
             return r.json()
-        except Exception:
-            if i == retries - 1:
-                raise
-            time.sleep(2 * (i + 1))
-    return {}
+        except requests.RequestException as e:
+            last = e
+            print(f"  재시도 {i + 1}/{retries}: {type(e).__name__}")
+            time.sleep(5 * (i + 1))
+    raise last
 
 
 # ---------------------------------------------------------------- data sources
