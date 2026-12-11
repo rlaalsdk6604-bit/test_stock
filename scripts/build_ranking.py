@@ -219,7 +219,7 @@ def enrich(src: "Sources", cfg: dict, s: "Stock", today: date, bas_dt: str):
         s.fail_reasons.append("금융업")
         return
     for r in src.insider_reports(s.corp_code):
-        if (r.get("rcept_dt") or "") >= cutoff:
+        if (r.get("rcept_dt") or "").replace("-", "").replace(".", "") >= cutoff:
             s.insider_net_shares += num(r.get("sp_stock_lmp_irds_cnt")) or 0
     for r in src.dividends(s.corp_code, s.fin_year):
         if "현금배당수익률" in (r.get("se") or "") and (r.get("stock_knd") or "보통주") == "보통주":
