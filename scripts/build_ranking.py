@@ -21,6 +21,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import requests
+from urllib.parse import unquote
 
 ROOT = Path(__file__).resolve().parent.parent
 KST = timezone(timedelta(hours=9))
@@ -54,7 +55,9 @@ def get_json(url: str, params: dict, retries: int = 3) -> dict:
     for i in range(retries):
         try:
             r = requests.get(url, params=params, timeout=30)
-            r.raise_for_status()
+            if r.status_code != 200 or not r.text.lstrip().startswith("{"):
+                # 키는 출력하지 않고 응답 본문 앞부분만 보여 줌
+                raise RuntimeError(f"HTTP {r.status_code}: {r.text[:300]}")
             return r.json()
         except Exception:
             if i == retries - 1:
@@ -68,8 +71,9 @@ class Sources:
     """실제 API 호출부. 테스트에서는 이 클래스를 가짜로 바꿔 끼웁니다."""
 
     def __init__(self, dart_key: str, price_key: str):
-        self.dart_key = dart_key
-        self.price_key = price_key
+        self.dart_key = dart_key.strip()
+        # 공공데이터포털 '인코딩' 키를 넣어도 동작하도록 한 번 디코딩
+        self.price_key = unquote(price_key.strip())
 
     # 공공데이터포털 시세
     def prices(self, bas_dt: str) -> list[dict]:
