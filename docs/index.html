@@ -4,51 +4,54 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>가치투자 랭킹</title>
-<meta name="claude:search" content="한국 코스피·코스닥 종목을 가치투자 기준(저PBR, 저PER, 부채비율, 유동비율, 연속 흑자)으로 걸러 점수 순으로 보여 주는 대시보드입니다. 종목 카드를 눌러 내재가치, 안전마진, 목표 매도가를 확인합니다. 매수 후보와 관찰 목록 두 탭으로 된 모바일 친화 주식 스크리너입니다.">
+<meta name="claude:search" content="한국 코스피·코스닥 종목을 가치투자 기준(저PBR, 저PER, 부채비율, 유동비율, 연속 흑자)으로 걸러 점수 순으로 보여 주는 표 형식 대시보드입니다. 순위, 현재가, 내재가치, 안전마진, 목표 매도가 등을 표로 보고 열 제목을 눌러 정렬합니다. 매수 후보와 관찰 목록 두 탭으로 된 주식 스크리너입니다.">
 <style>
-  :root { --bg:#f7f7f5; --card:#fff; --ink:#1d1d1f; --mute:#6b6b70; --line:#e4e4e0; --accent:#1f5fbf; --good:#1a7f4b; --warn:#b26a00; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#141416; --card:#1e1e21; --ink:#ececee; --mute:#9a9aa0; --line:#2e2e33; --accent:#6ea0ff; --good:#4cc38a; --warn:#e0a64a; } }
+  :root { --bg:#f7f7f5; --card:#fff; --ink:#1d1d1f; --mute:#6b6b70; --line:#e4e4e0; --head:#f0f0ec; --accent:#1f5fbf; --good:#1a7f4b; --bad:#c0392b; --warn:#b26a00; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#141416; --card:#1e1e21; --ink:#ececee; --mute:#9a9aa0; --line:#2e2e33; --head:#26262a; --accent:#6ea0ff; --good:#4cc38a; --bad:#ff7b6b; --warn:#e0a64a; } }
   * { box-sizing:border-box; }
-  body { margin:0; font:15px/1.5 -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; background:var(--bg); color:var(--ink); }
-  header { padding:20px 16px 8px; max-width:1100px; margin:auto; }
-  h1 { font-size:22px; margin:0 0 4px; }
+  body { margin:0; font:14px/1.45 -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; background:var(--bg); color:var(--ink); }
+  header, main { max-width:1280px; margin:auto; padding:0 12px; }
+  header { padding-top:18px; }
+  h1 { font-size:21px; margin:0 0 2px; }
   .sub { color:var(--mute); font-size:13px; }
-  main { max-width:1100px; margin:auto; padding:0 16px 40px; }
-  .banner { background:#fff4d6; color:#5a4300; padding:10px 12px; border-radius:8px; margin:12px 0; font-size:13px; }
-  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin:14px 0; }
-  .stat { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px; }
-  .stat b { display:block; font-size:22px; }
-  .stat span { color:var(--mute); font-size:12px; }
-  .tabs { display:flex; gap:6px; margin:18px 0 10px; }
-  .tabs button { border:1px solid var(--line); background:var(--card); color:var(--ink); padding:8px 14px; border-radius:20px; font-size:14px; cursor:pointer; }
+  .banner { background:#fff4d6; color:#5a4300; padding:9px 12px; border-radius:8px; margin:10px 0; font-size:13px; }
+  .stats { display:flex; flex-wrap:wrap; gap:6px 18px; margin:12px 0 4px; font-size:13px; color:var(--mute); }
+  .stats b { color:var(--ink); font-size:15px; margin-right:3px; }
+  .tabs { display:flex; gap:6px; margin:12px 0 8px; }
+  .tabs button { border:1px solid var(--line); background:var(--card); color:var(--ink); padding:7px 14px; border-radius:18px; font-size:14px; cursor:pointer; min-height:36px; }
   .tabs button.on { background:var(--accent); color:#fff; border-color:var(--accent); }
-  .list { display:flex; flex-direction:column; gap:8px; }
-  .row { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 14px; cursor:pointer; }
-  .top { display:flex; align-items:center; gap:10px; }
-  .rank { font-weight:700; width:26px; color:var(--mute); }
-  .name { font-weight:600; flex:1; }
-  .name small { display:block; color:var(--mute); font-weight:400; font-size:12px; }
-  .score { font-weight:700; font-size:18px; }
-  .bar { height:4px; background:var(--line); border-radius:2px; margin:8px 0 6px; }
-  .bar i { display:block; height:100%; background:var(--accent); border-radius:2px; }
-  .kv { display:flex; flex-wrap:wrap; gap:4px 14px; font-size:13px; color:var(--mute); }
-  .kv b { color:var(--ink); font-weight:600; }
-  .tag { font-size:12px; padding:2px 8px; border-radius:10px; border:1px solid currentColor; }
+  .wrap { overflow-x:auto; background:var(--card); border:1px solid var(--line); border-radius:10px; -webkit-overflow-scrolling:touch; }
+  table { border-collapse:separate; border-spacing:0; width:100%; font-variant-numeric:tabular-nums; }
+  th, td { padding:8px 10px; border-bottom:1px solid var(--line); white-space:nowrap; text-align:right; }
+  th { background:var(--head); font-size:12px; font-weight:600; color:var(--mute); cursor:pointer; user-select:none; position:sticky; top:0; }
+  th.sorted { color:var(--ink); }
+  th.sorted::after { content:attr(data-dir); margin-left:3px; }
+  td.l, th.l { text-align:left; }
+  .c-rank { width:36px; text-align:center; color:var(--mute); font-weight:600; }
+  .c-name { position:sticky; left:0; background:var(--card); z-index:1; text-align:left; box-shadow:1px 0 0 var(--line); }
+  th.c-name { background:var(--head); z-index:2; }
+  .c-name b { display:block; font-weight:600; }
+  .c-name small { color:var(--mute); font-size:11px; }
+  tr.row { cursor:pointer; }
+  tr.row:hover td { background:color-mix(in srgb, var(--accent) 6%, var(--card)); }
+  .pos { color:var(--good); font-weight:600; } .neg { color:var(--bad); }
+  .tag { font-size:11px; padding:1px 7px; border-radius:9px; border:1px solid currentColor; }
   .tag.buy { color:var(--good); } .tag.wait { color:var(--mute); } .tag.miss { color:var(--warn); }
-  .detail { display:none; margin-top:10px; padding-top:10px; border-top:1px dashed var(--line); font-size:13px; }
-  .row.open .detail { display:block; }
-  .detail table { border-collapse:collapse; width:100%; max-width:480px; }
-  .detail td { padding:3px 0; } .detail td:last-child { text-align:right; font-variant-numeric:tabular-nums; }
-  .empty { background:var(--card); border:1px dashed var(--line); border-radius:10px; padding:20px; text-align:center; color:var(--mute); }
-  details.rules { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin-top:20px; font-size:13px; }
-  details.rules summary { cursor:pointer; font-weight:600; }
-  footer { color:var(--mute); font-size:12px; margin-top:20px; }
+  .score { font-weight:700; }
+  .meter { display:inline-block; width:40px; height:4px; background:var(--line); border-radius:2px; vertical-align:middle; margin-left:6px; }
+  .meter i { display:block; height:100%; background:var(--accent); border-radius:2px; }
+  tr.detail td { background:var(--bg); text-align:left; white-space:normal; padding:10px 12px 14px; }
+  .dgrid { position:sticky; left:12px; width:min(calc(100vw - 50px), 900px); display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:4px 24px; font-size:13px;  }
+  .dgrid div { display:flex; justify-content:space-between; gap:10px; border-bottom:1px dashed var(--line); padding:3px 0; }
+  .dgrid span { color:var(--mute); }
+  .empty { padding:28px; text-align:center; color:var(--mute); }
+  footer { color:var(--mute); font-size:12px; margin:14px 0 30px; }
 </style>
 </head>
 <body>
 <header>
   <h1>가치투자 랭킹</h1>
-  <div class="sub">크리스토퍼 브라운 『가치투자의 비밀』 기준 · 코스피·코스닥 · <span id="when">불러오는 중…</span></div>
+  <div class="sub">『가치투자의 비밀』 기준 · 코스피·코스닥 · <span id="when">불러오는 중…</span></div>
 </header>
 <main>
   <div id="banner"></div>
@@ -57,78 +60,99 @@
     <button id="t-rank" class="on">매수 후보</button>
     <button id="t-watch">관찰 목록</button>
   </div>
-  <div class="list" id="list"></div>
-  <details class="rules" id="rules"><summary>적용 기준 보기</summary><div id="rulesBody"></div></details>
-  <footer>투자 판단의 참고 자료이며 매수·매도 권유가 아닙니다. 재무 수치는 DART 사업보고서(연간), 시세는 금융위원회 공공데이터(전 영업일 종가) 기준입니다.</footer>
+  <div class="wrap"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
+  <footer>행을 누르면 세부 정보가 열립니다. 열 제목을 누르면 정렬됩니다. 투자 판단의 참고 자료이며 매수·매도 권유가 아닙니다.</footer>
 </main>
 <script>
-const won = v => v == null ? "-" : Math.round(v).toLocaleString("ko-KR") + "원";
+{
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const won = v => v == null ? "-" : Math.round(v).toLocaleString("ko-KR");
 const eok = v => v == null ? "-" : Math.round(v / 1e8).toLocaleString("ko-KR") + "억";
 const f1 = v => v == null ? "-" : v.toFixed(1);
+const f2 = v => v == null ? "-" : v.toFixed(2);
 const pct = v => v == null ? "-" : (v * 100).toFixed(0) + "%";
+const pos52 = s => (s.low_52w && s.high_52w && s.high_52w > s.low_52w) ? (s.price - s.low_52w) / (s.high_52w - s.low_52w) : null;
 const LABEL = { low_pbr:"저PBR", low_per:"저PER", financial_health:"재무건전성", insider_buying:"임원·주요주주 매수", dividend_yield:"배당수익률", near_52w_low:"52주 저점 근접" };
-let data, tab = "ranking";
+
+// [키, 제목, 값, 표시, 정렬 기본 방향(1=오름차순)]
+const COLS = [
+  ["rank", "순위", s => s.rank, s => s.rank, 1, "c-rank"],
+  ["name", "종목명", s => s.name, s => `<b>${esc(s.name)}</b><small>${esc(s.code)} · ${esc(s.market)}</small>`, 1, "c-name l"],
+  ["price", "현재가", s => s.price, s => won(s.price), -1, ""],
+  ["iv", "내재가치", s => s.intrinsic_value, s => won(s.intrinsic_value), -1, ""],
+  ["mos", "안전마진", s => s.margin_of_safety, s => `<span class="${s.margin_of_safety >= 1/3 ? "pos" : (s.margin_of_safety < 0 ? "neg" : "")}">${pct(s.margin_of_safety)}</span>`, -1, ""],
+  ["score", "점수", s => s.total_score, s => `<span class="score">${f1(s.total_score)}</span><span class="meter"><i style="width:${Math.max(0, Math.min(100, s.total_score))}%"></i></span>`, -1, ""],
+  ["status", "판정", s => s._watch ? 0 : (s.buy_zone ? 2 : 1), s => s._watch ? `<span class="tag miss">${esc(s.fail_reasons[0])}</span>` : (s.buy_zone ? '<span class="tag buy">매수 구간</span>' : '<span class="tag wait">안전마진 부족</span>'), -1, "l"],
+  ["buy", "매수 상한가", s => s.intrinsic_value, s => won(s.intrinsic_value * 2 / 3), -1, ""],
+  ["per", "PER", s => s.per ?? 1e9, s => f1(s.per), 1, ""],
+  ["pbr", "PBR", s => s.pbr, s => f2(s.pbr), 1, ""],
+  ["debt", "부채비율", s => s.debt_ratio, s => s.debt_ratio == null ? "-" : f1(s.debt_ratio) + "%", 1, ""],
+  ["cur", "유동비율", s => s.current_ratio, s => s.current_ratio == null ? "-" : Math.round(s.current_ratio) + "%", -1, ""],
+  ["div", "배당수익률", s => s.dividend_yield ?? -1, s => s.dividend_yield == null ? "-" : s.dividend_yield.toFixed(2) + "%", -1, ""],
+  ["ins", "임원 순매수", s => s.insider_net_shares, s => s.insider_net_shares > 0 ? `<span class="pos">+${Math.round(s.insider_net_shares).toLocaleString()}주</span>` : (s.insider_net_shares < 0 ? `<span class="neg">${Math.round(s.insider_net_shares).toLocaleString()}주</span>` : "-"), -1, ""],
+  ["p52", "52주 위치", s => pos52(s) ?? 9, s => pos52(s) == null ? "-" : "저점 +" + pct(pos52(s)), 1, ""],
+  ["cap", "시가총액", s => s.market_cap, s => eok(s.market_cap), -1, ""],
+];
+
+let data, tab = "ranking", sortKey = "rank", sortDir = 1, open = null;
 
 async function load() {
   for (const [file, sample] of [["data/ranking.json", false], ["data/sample.json", true]]) {
-    try { const r = await fetch(file, { cache: "no-store" }); if (r.ok) { data = await r.json(); data._sample = sample; return; } } catch (e) {}
+    try { const r = await fetch(file, { cache: "no-store" }); if (r.ok) { data = await r.json(); data._sample = sample; return true; } } catch (e) {}
   }
-  document.getElementById("list").innerHTML = '<div class="empty">데이터를 불러오지 못했습니다.</div>';
+  document.getElementById("tbody").innerHTML = '<tr><td class="empty">데이터를 불러오지 못했습니다.</td></tr>';
+  return false;
+}
+
+function detail(s) {
+  const items = [
+    ["목표 매도가 (내재가치 도달)", won(s.intrinsic_value) + "원"],
+    ["매수 상한가 (내재가치의 2/3)", won(s.intrinsic_value * 2 / 3) + "원"],
+    ["순유동자산 (유동자산 - 총부채)", eok(s.ncav)],
+    ["시가총액 / 순유동자산", s.ncav > 0 ? f2(s.market_cap / s.ncav) + "배" : "-"],
+    ["순이익 당기", eok(s.net_income[0])], ["순이익 전기", eok(s.net_income[1])], ["순이익 전전기", eok(s.net_income[2])],
+    ["52주 저가", won(s.low_52w) + "원"], ["52주 고가", won(s.high_52w) + "원"],
+    ...Object.entries(s.scores || {}).map(([k, v]) => [`점수 · ${LABEL[k]} (${data.weights[k]}점)`, f1(v)]),
+  ];
+  return `<tr class="detail"><td colspan="${COLS.length}"><div class="dgrid">${items.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join("")}</div></td></tr>`;
 }
 
 function render() {
-  const d = data, c = d.criteria;
-  const pd = d.price_date;
+  const d = data, pd = String(d.price_date);
   document.getElementById("when").textContent = `${pd.slice(0,4)}.${pd.slice(4,6)}.${pd.slice(6)} 종가 · ${d.financial_year}년 재무`;
-  document.getElementById("banner").innerHTML = d._sample ? '<div class="banner">샘플(가짜) 데이터입니다. 첫 자동 갱신이 끝나면 실제 랭킹으로 바뀝니다.</div>' : "";
+  document.getElementById("banner").innerHTML = d._sample ? '<div class="banner">샘플(가짜) 데이터입니다.</div>' : "";
   const buy = d.ranking.filter(s => s.buy_zone).length;
-  document.getElementById("stats").innerHTML = [
-    [d.universe.toLocaleString(), "분석 종목"], [d.passed, "책 기준 전부 통과"], [buy, "안전마진 1/3 이상"], [d.watchlist.length, "관찰 목록(1개 미달)"]
-  ].map(([b, s]) => `<div class="stat"><b>${b}</b><span>${s}</span></div>`).join("");
-  const rows = tab === "ranking" ? d.ranking : d.watchlist;
-  const list = document.getElementById("list");
-  if (!rows.length) {
-    list.innerHTML = `<div class="empty">${tab === "ranking" ? "오늘은 책 기준을 모두 통과한 종목이 없습니다. 관찰 목록을 확인해 보세요." : "관찰 목록이 비어 있습니다."}</div>`;
-  } else {
-    list.innerHTML = rows.map(s => {
-      const tag = tab === "watch" ? `<span class="tag miss">${s.fail_reasons[0]}</span>`
-        : s.buy_zone ? '<span class="tag buy">매수 구간</span>' : '<span class="tag wait">안전마진 부족</span>';
-      return `<div class="row">
-        <div class="top"><span class="rank">${s.rank}</span><span class="name">${s.name}<small>${s.code} · ${s.market}</small></span>${tag}<span class="score">${f1(s.total_score)}</span></div>
-        <div class="bar"><i style="width:${s.total_score}%"></i></div>
-        <div class="kv"><span>현재가 <b>${won(s.price)}</b></span><span>내재가치 <b>${won(s.intrinsic_value)}</b></span><span>안전마진 <b>${pct(s.margin_of_safety)}</b></span><span>PER <b>${f1(s.per)}</b></span><span>PBR <b>${s.pbr?.toFixed(2) ?? "-"}</b></span></div>
-        <div class="detail"><table>
-          <tr><td>목표 매도가 (내재가치 도달)</td><td>${won(s.intrinsic_value)}</td></tr>
-          <tr><td>매수 상한가 (내재가치의 2/3)</td><td>${won(s.intrinsic_value * 2 / 3)}</td></tr>
-          <tr><td>시가총액</td><td>${eok(s.market_cap)}</td></tr>
-          <tr><td>순유동자산 (유동자산 - 총부채)</td><td>${eok(s.ncav)}</td></tr>
-          <tr><td>부채비율</td><td>${f1(s.debt_ratio)}%</td></tr>
-          <tr><td>유동비율</td><td>${f1(s.current_ratio)}%</td></tr>
-          <tr><td>순이익 (당기 / 전기 / 전전기)</td><td>${s.net_income.map(eok).join(" / ")}</td></tr>
-          <tr><td>배당수익률</td><td>${s.dividend_yield == null ? "-" : s.dividend_yield.toFixed(2) + "%"}</td></tr>
-          <tr><td>임원·주요주주 순매수 (최근 6개월)</td><td>${Math.round(s.insider_net_shares).toLocaleString()}주</td></tr>
-          <tr><td>52주 저가 / 고가</td><td>${won(s.low_52w)} / ${won(s.high_52w)}</td></tr>
-          ${Object.entries(s.scores).map(([k, v]) => `<tr><td>점수 · ${LABEL[k]} (${d.weights[k]}점 만점)</td><td>${f1(v)}</td></tr>`).join("")}
-        </table></div></div>`;
-    }).join("");
-    list.querySelectorAll(".row").forEach(r => r.onclick = () => r.classList.toggle("open"));
-  }
-  document.getElementById("rulesBody").innerHTML = `<ul>
-    <li>PBR ${c.max_pbr} 이하 (주가가 순자산가치 이하)</li>
-    <li>PER ${c.per_cap} 이하 (시장 중앙값 ${c.market_median_per}의 2/3)</li>
-    <li>부채비율 ${c.max_debt_ratio_pct}% 이하 (부채가 자본보다 적을 것)</li>
-    <li>유동비율 ${c.min_current_ratio_pct}% 이상 (유동자산이 유동부채의 ${c.min_current_ratio_pct/100}배 이상)</li>
-    <li>최근 ${c.min_profit_years}년 연속 순이익 흑자</li>
-    ${c.require_price_below_two_thirds_ncav ? "<li>시가총액이 순유동자산(유동자산 - 총부채)의 2/3 이하</li>" : ""}
-    <li>시가총액 ${eok(c.min_market_cap_krw)} 이상, 우선주·스팩·리츠·금융업 제외</li>
-    <li>매수 구간: 주가가 추정 내재가치의 2/3 이하 (안전마진 1/3). 내재가치 = (주당순자산 + 주당순이익 × 시장 중앙 PER) ÷ 2</li>
-    <li>매도: 주가가 내재가치에 도달하면 매도 검토. 10~15종목 이상 분산 권장</li>
-  </ul>`;
+  document.getElementById("stats").innerHTML =
+    `<span><b>${d.universe.toLocaleString()}</b>종목 분석</span><span><b>${d.passed}</b>종목 기준 통과</span><span><b>${buy}</b>종목 매수 구간</span><span><b>${d.watchlist.length}</b>종목 관찰</span>`;
+
+  const rows = (tab === "ranking" ? d.ranking : d.watchlist.map(s => ({ ...s, _watch: true }))).slice();
+  const col = COLS.find(c => c[0] === sortKey);
+  rows.sort((a, b) => { const x = col[2](a), y = col[2](b); return (x > y ? 1 : x < y ? -1 : 0) * sortDir; });
+
+  document.getElementById("thead").innerHTML = "<tr>" + COLS.map(c =>
+    `<th data-k="${c[0]}" class="${c[5]}${c[0] === sortKey ? " sorted" : ""}" data-dir="${sortDir > 0 ? "▲" : "▼"}">${c[0] === "status" && tab !== "ranking" ? "미달 기준" : c[1]}</th>`).join("") + "</tr>";
+  document.getElementById("tbody").innerHTML = rows.length ? rows.map(s =>
+    `<tr class="row" data-code="${esc(s.code)}">${COLS.map(c => `<td class="${c[5]}">${c[3](s)}</td>`).join("")}</tr>` + (open === s.code ? detail(s) : "")
+  ).join("") : `<tr><td class="empty" colspan="${COLS.length}">${tab === "ranking" ? "오늘은 기준을 모두 통과한 종목이 없습니다. 관찰 목록을 확인해 보세요." : "관찰 목록이 비어 있습니다."}</td></tr>`;
 }
 
-document.getElementById("t-rank").onclick = () => { tab = "ranking"; document.getElementById("t-rank").className = "on"; document.getElementById("t-watch").className = ""; render(); };
-document.getElementById("t-watch").onclick = () => { tab = "watch"; document.getElementById("t-watch").className = "on"; document.getElementById("t-rank").className = ""; render(); };
-load().then(() => data && render());
+document.getElementById("thead").addEventListener("click", e => {
+  const th = e.target.closest("th"); if (!th) return;
+  const c = COLS.find(c => c[0] === th.dataset.k);
+  if (sortKey === c[0]) sortDir = -sortDir; else { sortKey = c[0]; sortDir = c[4]; }
+  render();
+});
+document.getElementById("tbody").addEventListener("click", e => {
+  const tr = e.target.closest("tr.row"); if (!tr) return;
+  open = open === tr.dataset.code ? null : tr.dataset.code; render();
+});
+const setTab = t => { tab = t; open = null; sortKey = "rank"; sortDir = 1;
+  document.getElementById("t-rank").className = t === "ranking" ? "on" : "";
+  document.getElementById("t-watch").className = t === "watch" ? "on" : ""; render(); };
+document.getElementById("t-rank").onclick = () => setTab("ranking");
+document.getElementById("t-watch").onclick = () => setTab("watch");
+load().then(ok => ok && render());
+}
 </script>
 </body>
 </html>
