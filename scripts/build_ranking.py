@@ -26,7 +26,7 @@ from urllib.parse import unquote
 ROOT = Path(__file__).resolve().parent.parent
 KST = timezone(timedelta(hours=9))
 DART = "https://opendart.fss.or.kr/api"
-PRICE_API = "https://apis.data.go.kr/1160100/GetStockSecuritiesInfoService_V2/getStockPriceInfo"
+PRICE_API = "https://apis.data.go.kr/1160100/GetStockSecuritiesInfoService_V2/getStockPriceInfo_V2"
 
 
 # ---------------------------------------------------------------- helpers
