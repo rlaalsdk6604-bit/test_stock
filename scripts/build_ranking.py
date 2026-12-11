@@ -60,7 +60,7 @@ def get_json(url: str, params: dict, retries: int = 5) -> dict:
             r = requests.get(u, params=params, timeout=(20, 60))
             if r.status_code != 200 or not r.text.lstrip().startswith("{"):
                 # 키는 출력하지 않고 응답 본문 앞부분만 보여 줌
-                raise RuntimeError(f"HTTP {r.status_code}: {r.text[:300]}")
+                raise RuntimeError(f"HTTP {r.status_code}: {r.text[:3000]}")
             return r.json()
         except requests.RequestException as e:
             last = e
@@ -115,9 +115,21 @@ class Sources:
         return m
 
     def financials(self, corp_codes: list[str], year: int) -> list[dict]:
-        d = get_json(f"{DART}/fnlttMultiAcnt.json", {"crtfc_key": self.dart_key, "corp_code": ",".join(corp_codes),
-                                                    "bsns_year": str(year), "reprt_code": "11011"})
-        return d.get("list", []) if d.get("status") == "000" else []
+        """다중회사 주요계정. 오류 시 묶음을 반씩 줄여 재시도, 1건도 실패하면 건너뜀."""
+        try:
+            d = get_json(f"{DART}/fnlttMultiAcnt.json", {"crtfc_key": self.dart_key, "corp_code": ",".join(corp_codes),
+                                                        "bsns_year": str(year), "reprt_code": "11011"})
+            return d.get("list", []) if d.get("status") == "000" else []
+        except RuntimeError as e:
+            if not getattr(self, "_fin_err_shown", False):
+                import re
+                txt = re.sub(r"<[^>]+>|\s+", " ", str(e))
+                print(f"  DART 다중회사 조회 오류({len(corp_codes)}건): {txt[-400:]}")
+                self._fin_err_shown = True
+            if len(corp_codes) == 1:
+                return []
+            h = len(corp_codes) // 2
+            return self.financials(corp_codes[:h], year) + self.financials(corp_codes[h:], year)
 
     def company(self, corp_code: str) -> dict:
         return get_json(f"{DART}/company.json", {"crtfc_key": self.dart_key, "corp_code": corp_code})
@@ -271,7 +283,7 @@ def build(src: Sources, cfg: dict, today: date) -> dict:
             break
     if not rows:
         raise SystemExit("시세 데이터를 찾지 못했습니다 (최근 10일).")
-    print("시세 응답 필드:", sorted(rows[0].keys()))
+    sys.stdout.reconfigure(line_buffering=True)
     print(f"시세 기준일 {bas_dt}: {len(rows)}종목")
 
     stocks: dict[str, Stock] = {}
