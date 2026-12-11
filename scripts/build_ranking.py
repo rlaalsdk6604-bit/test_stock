@@ -308,22 +308,40 @@ def build(src: Sources, cfg: dict, today: date) -> dict:
             s.fail_reasons.append("시가총액 미달")
 
     # 3) DART 재무
-    print("DART 고유번호 목록 다운로드 중")
-    cmap = src.corp_codes()
+    cache_dir = ROOT / "cache"
+    cache_dir.mkdir(exist_ok=True)
+    cc_file = cache_dir / "corp_codes.json"
+    cc = json.loads(cc_file.read_text(encoding="utf-8")) if cc_file.exists() else {}
+    if not cc or cc.get("fetched", "") < (today - timedelta(days=7)).isoformat():
+        print("DART 고유번호 목록 다운로드 중")
+        cc = {"fetched": today.isoformat(), "map": src.corp_codes()}
+        cc_file.write_text(json.dumps(cc, ensure_ascii=False), encoding="utf-8")
+    cmap = cc["map"]
     print(f"DART 고유번호 {len(cmap)}건")
     for s in stocks.values():
         s.corp_code = cmap.get(s.code, "")
     alive = [s for s in stocks.values() if not s.fail_reasons and s.corp_code]
     by_corp = {s.corp_code: s for s in alive}
     year = latest_annual_year(today)
+    # 연간 재무는 1년에 한 번 바뀌므로 캐시. 데이터 없던 회사는 7일마다 다시 조회
+    stale = (today - timedelta(days=7)).isoformat()
     for y in (year, year - 1):
-        need = [cc for cc, s in by_corp.items() if not s.fin_year]
-        print(f"{y}년 재무 조회: {len(need)}개사")
+        f = cache_dir / f"financials_{y}.json"
+        fin = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+        pending = [c for c, s in by_corp.items() if not s.fin_year]
+        need = [c for c in pending if c not in fin or (not fin[c]["rows"] and fin[c]["fetched"] < stale)]
+        print(f"{y}년 재무: 대상 {len(pending)}개사, 새로 조회 {len(need)}개사")
         for i in range(0, len(need), FIN_CHUNK):
-            apply_financials(by_corp, src.financials(need[i:i + FIN_CHUNK], y), y)
+            chunk = need[i:i + FIN_CHUNK]
+            rows = src.financials(chunk, y)
+            for c in chunk:
+                fin[c] = {"fetched": today.isoformat(), "rows": [r for r in rows if r.get("corp_code") == c]}
             if i % (FIN_CHUNK * 10) == 0:
                 print(f"  {i}/{len(need)}")
+                f.write_text(json.dumps(fin, ensure_ascii=False), encoding="utf-8")
             time.sleep(0.2)
+        f.write_text(json.dumps(fin, ensure_ascii=False), encoding="utf-8")
+        apply_financials(by_corp, [r for c in pending if c in fin for r in fin[c]["rows"]], y)
 
     # 4) 지표 계산
     for s in alive:
