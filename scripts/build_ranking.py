@@ -115,11 +115,11 @@ class Sources:
                 m[sc] = el.findtext("corp_code").strip()
         return m
 
-    def financials(self, corp_codes: list[str], year: int) -> list[dict]:
+    def financials(self, corp_codes: list[str], year: int, reprt: str = "11011") -> list[dict]:
         """다중회사 주요계정. 오류 시 묶음을 반씩 줄여 재시도, 1건도 실패하면 건너뜀."""
         try:
             d = get_json(f"{DART}/fnlttMultiAcnt.json", {"crtfc_key": self.dart_key, "corp_code": ",".join(corp_codes),
-                                                        "bsns_year": str(year), "reprt_code": "11011"})
+                                                        "bsns_year": str(year), "reprt_code": reprt})
             return d.get("list", []) if d.get("status") == "000" else []
         except RuntimeError as e:
             if not getattr(self, "_fin_err_shown", False):
@@ -130,7 +130,7 @@ class Sources:
             if len(corp_codes) == 1:
                 return []
             h = len(corp_codes) // 2
-            return self.financials(corp_codes[:h], year) + self.financials(corp_codes[h:], year)
+            return self.financials(corp_codes[:h], year, reprt) + self.financials(corp_codes[h:], year, reprt)
 
     def company(self, corp_code: str) -> dict:
         return get_json(f"{DART}/company.json", {"crtfc_key": self.dart_key, "corp_code": corp_code})
@@ -161,7 +161,9 @@ class Stock:
     current_liabilities: float | None = None
     total_liabilities: float | None = None
     equity: float | None = None
-    net_income: list[float | None] = field(default_factory=list)  # [당기, 전기, 전전기]
+    net_income: list[float | None] = field(default_factory=list)  # 연간 [당기, 전기, 전전기]
+    ttm_net_income: float | None = None  # 최근 4개 분기 순이익 합계
+    fin_basis: str = ""  # 재무 기준 시점 (예: 2026.09 3분기)
     per: float | None = None
     pbr: float | None = None
     debt_ratio: float | None = None
@@ -198,10 +200,58 @@ def apply_financials(stocks_by_corp: dict[str, Stock], rows: list[dict], year: i
             nm = r.get("account_nm", "").replace(" ", "")
             if nm in FIN_ACCOUNTS and r.get("sj_div") == "BS":
                 setattr(s, FIN_ACCOUNTS[nm], num(r.get("thstrm_amount")))
-            if nm.startswith("당기순이익") and r.get("sj_div") == "IS" and not s.net_income:
+            if nm.startswith(NI_NAMES) and r.get("sj_div") in ("IS", "CIS") and not s.net_income:
                 s.net_income = [num(r.get("thstrm_amount")), num(r.get("frmtrm_amount")), num(r.get("bfefrmtrm_amount"))]
         if s.equity is not None:
             s.fin_year = year
+            s.fin_basis = f"{year}.12 사업보고서"
+
+
+NI_NAMES = ("당기순이익", "분기순이익", "반기순이익")
+QUARTER_LABEL = {"11013": ("03", "1분기"), "11012": ("06", "반기"), "11014": ("09", "3분기")}
+
+
+def latest_quarter(today: date) -> tuple[int, str] | None:
+    """가장 최근에 공시가 끝난 분기·반기 보고서 (분기 종료 후 45일 이내 제출)."""
+    y, md = today.year, (today.month, today.day)
+    if md >= (11, 20):
+        return y, "11014"
+    if md >= (8, 20):
+        return y, "11012"
+    if md >= (5, 20):
+        return y, "11013"
+    return None
+
+
+def apply_quarter(stocks_by_corp: dict[str, Stock], rows: list[dict], year: int, reprt: str):
+    """분기 재무상태표로 교체, 순이익은 TTM = 직전 연간 + 올해 누적 - 작년 같은 기간 누적."""
+    by_corp: dict[str, dict[str, list[dict]]] = {}
+    for r in rows:
+        by_corp.setdefault(r["corp_code"], {}).setdefault(r.get("fs_div", "OFS"), []).append(r)
+    mm, label = QUARTER_LABEL[reprt]
+    for cc, divs in by_corp.items():
+        s = stocks_by_corp.get(cc)
+        if not s or s.fin_year != year - 1:
+            continue  # 직전 연도 사업보고서가 있어야 TTM 계산 가능
+        lst = divs.get("CFS") or divs.get("OFS") or []
+        bs, cur, prev = {}, None, None
+        for r in lst:
+            nm = r.get("account_nm", "").replace(" ", "")
+            if nm in FIN_ACCOUNTS and r.get("sj_div") == "BS":
+                bs[FIN_ACCOUNTS[nm]] = num(r.get("thstrm_amount"))
+            if nm.startswith(NI_NAMES) and r.get("sj_div") in ("IS", "CIS") and cur is None:
+                cur = num(r.get("thstrm_add_amount")) if reprt != "11013" else None
+                cur = cur if cur is not None else num(r.get("thstrm_amount"))
+                prev = num(r.get("frmtrm_add_amount")) if reprt != "11013" else None
+                prev = prev if prev is not None else num(r.get("frmtrm_amount"))
+        if not bs.get("equity"):
+            continue
+        for k, v in bs.items():
+            setattr(s, k, v)
+        annual = s.net_income[0] if s.net_income else None
+        if annual is not None and cur is not None and prev is not None:
+            s.ttm_net_income = annual + cur - prev
+        s.fin_basis = f"{year}.{mm} {label}"
 
 
 def latest_annual_year(today: date) -> int:
@@ -237,7 +287,7 @@ def enrich(src: "Sources", cfg: dict, s: "Stock", today: date, bas_dt: str):
 def value_stock(s: "Stock", median_per: float, cfg: dict):
     """내재가치 = (주당순자산 + 주당순이익 x 시장 중앙 PER) / 2. 매수구간 = 안전마진 1/3 이상."""
     bvps = s.equity / s.shares
-    ni = s.net_income[0] if s.net_income and s.net_income[0] else 0
+    ni = s.ttm_net_income if s.ttm_net_income is not None else (s.net_income[0] if s.net_income and s.net_income[0] else 0)
     s.intrinsic_value = (bvps + max(ni, 0) / s.shares * median_per) / 2
     s.margin_of_safety = 1 - s.price / s.intrinsic_value if s.intrinsic_value > 0 else None
     s.buy_zone = bool(s.margin_of_safety is not None and s.margin_of_safety >= cfg["buy_margin_of_safety"])
@@ -343,12 +393,34 @@ def build(src: Sources, cfg: dict, today: date) -> dict:
         f.write_text(json.dumps(fin, ensure_ascii=False), encoding="utf-8")
         apply_financials(by_corp, [r for c in pending if c in fin for r in fin[c]["rows"]], y)
 
+    # 3-2) 최신 분기 보고서 (재무상태표·TTM 순이익)
+    q = latest_quarter(today)
+    if q and q[0] == year + 1:
+        qy, qr = q
+        f = cache_dir / f"financials_{qy}_{qr}.json"
+        fin = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+        pending = [c for c, s in by_corp.items() if s.fin_year == year]
+        need = [c for c in pending if c not in fin or (not fin[c]["rows"] and fin[c]["fetched"] < stale)]
+        print(f"{qy}년 {QUARTER_LABEL[qr][1]} 재무: 대상 {len(pending)}개사, 새로 조회 {len(need)}개사")
+        for i in range(0, len(need), FIN_CHUNK):
+            chunk = need[i:i + FIN_CHUNK]
+            rows = src.financials(chunk, qy, qr)
+            for c in chunk:
+                fin[c] = {"fetched": today.isoformat(), "rows": [r for r in rows if r.get("corp_code") == c]}
+            if i % (FIN_CHUNK * 10) == 0:
+                print(f"  {i}/{len(need)}")
+                f.write_text(json.dumps(fin, ensure_ascii=False), encoding="utf-8")
+            time.sleep(0.2)
+        f.write_text(json.dumps(fin, ensure_ascii=False), encoding="utf-8")
+        apply_quarter(by_corp, [r for c in pending if c in fin for r in fin[c]["rows"]], qy, qr)
+        print(f"  분기 자료 반영: {sum(1 for s in by_corp.values() if s.ttm_net_income is not None)}개사")
+
     # 4) 지표 계산
     for s in alive:
         if not s.fin_year or not s.equity or s.equity <= 0:
             s.fail_reasons.append("재무 데이터 없음/자본잠식")
             continue
-        ni = s.net_income[0] if s.net_income else None
+        ni = s.ttm_net_income if s.ttm_net_income is not None else (s.net_income[0] if s.net_income else None)
         s.pbr = s.market_cap / s.equity
         s.per = s.market_cap / ni if ni and ni > 0 else None
         if s.total_liabilities is not None:
@@ -416,6 +488,7 @@ def build(src: Sources, cfg: dict, today: date) -> dict:
         "generated_at": datetime.now(KST).isoformat(timespec="minutes"),
         "price_date": bas_dt,
         "financial_year": year,
+        "quarter_basis": (f"{q[0]}.{QUARTER_LABEL[q[1]][0]} {QUARTER_LABEL[q[1]][1]}" if q and q[0] == year + 1 else None),
         "profile": cfg["profile"],
         "criteria": prof | {"per_cap": round(per_cap, 2), "market_median_per": round(median_per, 2)},
         "weights": cfg["weights"],

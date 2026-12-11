@@ -8,6 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import build_ranking as br  # noqa: E402
+from build_ranking import num  # noqa: E402
 
 random.seed(7)
 
@@ -57,8 +58,23 @@ class FakeSources:
     def corp_codes(self):
         return self.cmap
 
-    def financials(self, ccs, year):
-        return [r for cc in ccs for r in self.fin.get(cc, [])] if year == 2025 else []
+    def financials(self, ccs, year, reprt="11011"):
+        if year == 2025 and reprt == "11011":
+            return [r for cc in ccs for r in self.fin.get(cc, [])]
+        if year == 2026 and reprt == "11014":
+            out = []
+            for cc in ccs[::2]:  # 절반만 분기 자료가 있다고 가정
+                for r in self.fin.get(cc, []):
+                    r = dict(r)
+                    if r["sj_div"] == "BS":
+                        r["thstrm_amount"] = fmt(num(r["thstrm_amount"]) * 1.05)
+                    else:
+                        r["account_nm"] = "분기순이익"
+                        r["thstrm_add_amount"] = fmt(num(r["thstrm_amount"]) * 0.8)
+                        r["frmtrm_add_amount"] = fmt(num(r["thstrm_amount"]) * 0.7)
+                    out.append(r)
+            return out
+        return []
 
     def company(self, cc):
         return {"induty_code": "641" if int(cc) % 13 == 0 else "264"}
@@ -74,6 +90,8 @@ def run(profile):
     cfg = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
     cfg["profile"] = profile
     br.time.sleep = lambda *_: None
+    import tempfile
+    br.ROOT = Path(tempfile.mkdtemp())  # 실제 cache/ 를 건드리지 않도록 격리
     return br.build(FakeSources(), cfg, date(2026, 12, 11))
 
 
@@ -98,7 +116,13 @@ def test_strict_and_proposal():
         assert scores == sorted(scores, reverse=True)
         for s in out["watchlist"]:
             assert len(s["fail_reasons"]) == 1
-        print(prof, "universe", out["universe"], "passed", out["passed"], "watch", len(out["watchlist"]))
+        assert out["quarter_basis"] == "2026.09 3분기"
+        bases = {s["fin_basis"] for s in out["ranking"] + out["watchlist"]}
+        for s in out["ranking"]:
+            if s["ttm_net_income"] is not None:
+                assert abs(s["market_cap"] / s["ttm_net_income"] - s["per"]) < 1e-6
+                assert abs(s["ttm_net_income"] - s["net_income"][0] * 1.1) < 2
+        print(prof, "bases", bases, "universe", out["universe"], "passed", out["passed"], "watch", len(out["watchlist"]))
 
 
 if __name__ == "__main__":

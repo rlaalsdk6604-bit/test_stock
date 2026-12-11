@@ -106,11 +106,13 @@ async function load() {
 
 function detail(s) {
   const items = [
+    ["재무 기준", esc(s.fin_basis || "-")],
+    ["순이익 최근 4개 분기 (PER 계산)", s.ttm_net_income == null ? "-" : eok(s.ttm_net_income)],
     ["목표 매도가 (내재가치 도달)", won(s.intrinsic_value) + "원"],
     ["매수 상한가 (내재가치의 2/3)", won(s.intrinsic_value * 2 / 3) + "원"],
     ["순유동자산 (유동자산 - 총부채)", eok(s.ncav)],
     ["시가총액 / 순유동자산", s.ncav > 0 ? f2(s.market_cap / s.ncav) + "배" : "-"],
-    ["순이익 당기", eok(s.net_income[0])], ["순이익 전기", eok(s.net_income[1])], ["순이익 전전기", eok(s.net_income[2])],
+    [`순이익 ${data.financial_year}년`, eok(s.net_income[0])], [`순이익 ${data.financial_year - 1}년`, eok(s.net_income[1])], [`순이익 ${data.financial_year - 2}년`, eok(s.net_income[2])],
     ["52주 저가", won(s.low_52w) + "원"], ["52주 고가", won(s.high_52w) + "원"],
     ...Object.entries(s.scores || {}).map(([k, v]) => [`점수 · ${LABEL[k]} (${data.weights[k]}점)`, f1(v)]),
   ];
@@ -123,7 +125,8 @@ function render() {
   document.getElementById("banner").innerHTML = d._sample ? '<div class="banner">샘플(가짜) 데이터입니다.</div>' : "";
   const buy = d.ranking.filter(s => s.buy_zone).length;
   document.getElementById("stats").innerHTML =
-    `<span><b>${d.universe.toLocaleString()}</b>종목 분석</span><span><b>${d.passed}</b>종목 기준 통과</span><span><b>${buy}</b>종목 매수 구간</span><span><b>${d.watchlist.length}</b>종목 관찰</span>`;
+    `<span><b>${d.universe.toLocaleString()}</b>종목 분석</span><span><b>${d.passed}</b>종목 기준 통과</span><span><b>${buy}</b>종목 매수 구간</span><span><b>${d.watchlist.length}</b>종목 관찰</span>` +
+    `<span>재무: ${d.quarter_basis ? esc(d.quarter_basis.replace(".", "년 ").replace(/^(\d+년) \d+ /, "$1 ")) + " 보고서 기준 (미제출 종목은 " + d.financial_year + "년 사업보고서)" : d.financial_year + "년 사업보고서 기준"}</span>`;
 
   const rows = (tab === "ranking" ? d.ranking : d.watchlist.map(s => ({ ...s, _watch: true }))).slice();
   const col = COLS.find(c => c[0] === sortKey);
