@@ -1,0 +1,16 @@
+name: diag
+on: workflow_dispatch
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    steps:
+      - name: dart connectivity
+        env:
+          K: ${{ secrets.DART_API_KEY }}
+        run: |
+          K=$(echo -n "$K" | tr -d '[:space:]')
+          echo "key length: ${#K}"
+          for u in "company.json?corp_code=00126380" "fnlttSinglAcnt.json?corp_code=00126380&bsns_year=2025&reprt_code=11011" "fnlttMultiAcnt.json?corp_code=00126380,00164779&bsns_year=2025&reprt_code=11011" "fnlttMultiAcnt.json?corp_code=00126380%2C00164779&bsns_year=2025&reprt_code=11011"; do
+            echo "== $u"
+            curl -s -m 25 -w '\n[http %{http_code} time %{time_total}]\n' "https://opendart.fss.or.kr/api/$u&crtfc_key=$K" | sed 's/<[^>]*>//g' | tr -s ' \n' | head -c 600; echo
+          done
