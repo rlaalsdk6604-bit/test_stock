@@ -26,6 +26,7 @@ from urllib.parse import unquote
 ROOT = Path(__file__).resolve().parent.parent
 KST = timezone(timedelta(hours=9))
 DART = "https://opendart.fss.or.kr/api"
+FIN_CHUNK = 20  # DART 다중회사 조회는 한 번에 많이 보내면 오류 페이지를 돌려줌
 PRICE_API = "https://apis.data.go.kr/1160100/GetStockSecuritiesInfoService_V2/getStockPriceInfo_V2"
 
 
@@ -307,7 +308,9 @@ def build(src: Sources, cfg: dict, today: date) -> dict:
             s.fail_reasons.append("시가총액 미달")
 
     # 3) DART 재무
+    print("DART 고유번호 목록 다운로드 중")
     cmap = src.corp_codes()
+    print(f"DART 고유번호 {len(cmap)}건")
     for s in stocks.values():
         s.corp_code = cmap.get(s.code, "")
     alive = [s for s in stocks.values() if not s.fail_reasons and s.corp_code]
@@ -315,9 +318,12 @@ def build(src: Sources, cfg: dict, today: date) -> dict:
     year = latest_annual_year(today)
     for y in (year, year - 1):
         need = [cc for cc, s in by_corp.items() if not s.fin_year]
-        for i in range(0, len(need), 100):
-            apply_financials(by_corp, src.financials(need[i:i + 100], y), y)
-            time.sleep(0.1)
+        print(f"{y}년 재무 조회: {len(need)}개사")
+        for i in range(0, len(need), FIN_CHUNK):
+            apply_financials(by_corp, src.financials(need[i:i + FIN_CHUNK], y), y)
+            if i % (FIN_CHUNK * 10) == 0:
+                print(f"  {i}/{len(need)}")
+            time.sleep(0.2)
 
     # 4) 지표 계산
     for s in alive:
@@ -363,6 +369,7 @@ def build(src: Sources, cfg: dict, today: date) -> dict:
     near = sorted(near, key=lambda s: s.pbr or 99)[: cfg.get("watch_n", 20)]
     print(f"필터 통과 후보: {len(cands)}종목, 관찰 목록: {len(near)}종목")
 
+    print("후보 상세 조회(업종·임원 매매·배당·52주 고저)")
     for s in cands:
         enrich(src, cfg, s, today, bas_dt)
     cands = [s for s in cands if not s.fail_reasons]
