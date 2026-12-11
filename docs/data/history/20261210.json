@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-11T10:56+09:00",
+ "generated_at": "2026-12-11T11:21+09:00",
  "price_date": "20261210",
  "financial_year": 2025,
  "profile": "strict",
@@ -162,6 +162,47 @@
    "rank": 3
   },
   {
+   "code": "079960",
+   "name": "동양이엔피",
+   "market": "KOSDAQ",
+   "price": 13580.0,
+   "shares": 7551658.0,
+   "market_cap": 102551515640.0,
+   "fin_year": 2025,
+   "current_assets": 302056891717.0,
+   "current_liabilities": 71638929658.0,
+   "total_liabilities": 91214249270.0,
+   "equity": 445078763375.0,
+   "net_income": [
+    49451743539.0,
+    69500629427.0,
+    46963597785.0
+   ],
+   "per": 2.0737694629335564,
+   "pbr": 0.2304120620412425,
+   "debt_ratio": 20.49395675011069,
+   "current_ratio": 421.63791832039044,
+   "ncav": 210842642447.0,
+   "insider_net_shares": 17787.0,
+   "dividend_yield": 1.7,
+   "low_52w": 12040.0,
+   "high_52w": 38050.0,
+   "intrinsic_value": 68128.30139084434,
+   "margin_of_safety": 0.8006702101364148,
+   "buy_zone": true,
+   "fail_reasons": [],
+   "scores": {
+    "low_pbr": 13.8,
+    "low_per": 20.0,
+    "financial_health": 11.0,
+    "insider_buying": 10.0,
+    "dividend_yield": 2.0,
+    "near_52w_low": 9.4
+   },
+   "total_score": 66.2,
+   "rank": 4
+  },
+  {
    "code": "123700",
    "name": "SJM",
    "market": "KOSPI",
@@ -200,7 +241,7 @@
     "near_52w_low": 7.3
    },
    "total_score": 65.6,
-   "rank": 4
+   "rank": 5
   },
   {
    "code": "054800",
@@ -241,47 +282,6 @@
     "near_52w_low": 4.0
    },
    "total_score": 65.0,
-   "rank": 5
-  },
-  {
-   "code": "079960",
-   "name": "동양이엔피",
-   "market": "KOSDAQ",
-   "price": 13580.0,
-   "shares": 7551658.0,
-   "market_cap": 102551515640.0,
-   "fin_year": 2025,
-   "current_assets": 302056891717.0,
-   "current_liabilities": 71638929658.0,
-   "total_liabilities": 91214249270.0,
-   "equity": 445078763375.0,
-   "net_income": [
-    49451743539.0,
-    69500629427.0,
-    46963597785.0
-   ],
-   "per": 2.0737694629335564,
-   "pbr": 0.2304120620412425,
-   "debt_ratio": 20.49395675011069,
-   "current_ratio": 421.63791832039044,
-   "ncav": 210842642447.0,
-   "insider_net_shares": 0,
-   "dividend_yield": 1.7,
-   "low_52w": 12040.0,
-   "high_52w": 38050.0,
-   "intrinsic_value": 68128.30139084434,
-   "margin_of_safety": 0.8006702101364148,
-   "buy_zone": true,
-   "fail_reasons": [],
-   "scores": {
-    "low_pbr": 13.8,
-    "low_per": 20.0,
-    "financial_health": 11.0,
-    "insider_buying": 5.0,
-    "dividend_yield": 2.0,
-    "near_52w_low": 9.4
-   },
-   "total_score": 61.2,
    "rank": 6
   },
   {
@@ -613,6 +613,47 @@
    "rank": 14
   },
   {
+   "code": "108320",
+   "name": "LX세미콘",
+   "market": "KOSPI",
+   "price": 24100.0,
+   "shares": 16264300.0,
+   "market_cap": 391969630000.0,
+   "fin_year": 2025,
+   "current_assets": 1062105944395.0,
+   "current_liabilities": 240341464360.0,
+   "total_liabilities": 274236911903.0,
+   "equity": 1125606564582.0,
+   "net_income": [
+    82633081344.0,
+    130509153930.0,
+    101203533006.0
+   ],
+   "per": 4.743495263939604,
+   "pbr": 0.3482296944008673,
+   "debt_ratio": 24.363478370867476,
+   "current_ratio": 441.9154003339617,
+   "ncav": 787869032492.0,
+   "insider_net_shares": 1500.0,
+   "dividend_yield": null,
+   "low_52w": 21450.0,
+   "high_52w": 67300.0,
+   "intrinsic_value": 64597.56433985022,
+   "margin_of_safety": 0.6269209180518172,
+   "buy_zone": true,
+   "fail_reasons": [],
+   "scores": {
+    "low_pbr": 7.5,
+    "low_per": 8.8,
+    "financial_health": 10.5,
+    "insider_buying": 10.0,
+    "dividend_yield": 0.0,
+    "near_52w_low": 9.4
+   },
+   "total_score": 46.2,
+   "rank": 15
+  },
+  {
    "code": "032560",
    "name": "황금에스티",
    "market": "KOSPI",
@@ -651,7 +692,48 @@
     "near_52w_low": 5.1
    },
    "total_score": 44.1,
-   "rank": 15
+   "rank": 16
+  },
+  {
+   "code": "337930",
+   "name": "젝시믹스",
+   "market": "KOSDAQ",
+   "price": 1764.0,
+   "shares": 29048929.0,
+   "market_cap": 51242310756.0,
+   "fin_year": 2025,
+   "current_assets": 146576706739.0,
+   "current_liabilities": 50307304997.0,
+   "total_liabilities": 55795104753.0,
+   "equity": 119590281938.0,
+   "net_income": [
+    12235117889.0,
+    20928643611.0,
+    12226713691.0
+   ],
+   "per": 4.188133798209617,
+   "pbr": 0.42848223054249424,
+   "debt_ratio": 46.65521633432241,
+   "current_ratio": 291.3626693931247,
+   "ncav": 90781601986.0,
+   "insider_net_shares": 6000.0,
+   "dividend_yield": 4.0,
+   "low_52w": 1558.0,
+   "high_52w": 6330.0,
+   "intrinsic_value": 4544.956546594725,
+   "margin_of_safety": 0.6118774773937797,
+   "buy_zone": true,
+   "fail_reasons": [],
+   "scores": {
+    "low_pbr": 1.3,
+    "low_per": 13.8,
+    "financial_health": 2.5,
+    "insider_buying": 10.0,
+    "dividend_yield": 7.0,
+    "near_52w_low": 9.6
+   },
+   "total_score": 44.1,
+   "rank": 17
   },
   {
    "code": "005710",
@@ -692,7 +774,7 @@
     "near_52w_low": 7.6
    },
    "total_score": 43.3,
-   "rank": 16
+   "rank": 18
   },
   {
    "code": "048430",
@@ -733,88 +815,6 @@
     "near_52w_low": 9.5
    },
    "total_score": 43.0,
-   "rank": 17
-  },
-  {
-   "code": "108320",
-   "name": "LX세미콘",
-   "market": "KOSPI",
-   "price": 24100.0,
-   "shares": 16264300.0,
-   "market_cap": 391969630000.0,
-   "fin_year": 2025,
-   "current_assets": 1062105944395.0,
-   "current_liabilities": 240341464360.0,
-   "total_liabilities": 274236911903.0,
-   "equity": 1125606564582.0,
-   "net_income": [
-    82633081344.0,
-    130509153930.0,
-    101203533006.0
-   ],
-   "per": 4.743495263939604,
-   "pbr": 0.3482296944008673,
-   "debt_ratio": 24.363478370867476,
-   "current_ratio": 441.9154003339617,
-   "ncav": 787869032492.0,
-   "insider_net_shares": 0,
-   "dividend_yield": null,
-   "low_52w": 21450.0,
-   "high_52w": 67300.0,
-   "intrinsic_value": 64597.56433985022,
-   "margin_of_safety": 0.6269209180518172,
-   "buy_zone": true,
-   "fail_reasons": [],
-   "scores": {
-    "low_pbr": 7.5,
-    "low_per": 8.8,
-    "financial_health": 10.5,
-    "insider_buying": 5.0,
-    "dividend_yield": 0.0,
-    "near_52w_low": 9.4
-   },
-   "total_score": 41.2,
-   "rank": 18
-  },
-  {
-   "code": "337930",
-   "name": "젝시믹스",
-   "market": "KOSDAQ",
-   "price": 1764.0,
-   "shares": 29048929.0,
-   "market_cap": 51242310756.0,
-   "fin_year": 2025,
-   "current_assets": 146576706739.0,
-   "current_liabilities": 50307304997.0,
-   "total_liabilities": 55795104753.0,
-   "equity": 119590281938.0,
-   "net_income": [
-    12235117889.0,
-    20928643611.0,
-    12226713691.0
-   ],
-   "per": 4.188133798209617,
-   "pbr": 0.42848223054249424,
-   "debt_ratio": 46.65521633432241,
-   "current_ratio": 291.3626693931247,
-   "ncav": 90781601986.0,
-   "insider_net_shares": 0,
-   "dividend_yield": 4.0,
-   "low_52w": 1558.0,
-   "high_52w": 6330.0,
-   "intrinsic_value": 4544.956546594725,
-   "margin_of_safety": 0.6118774773937797,
-   "buy_zone": true,
-   "fail_reasons": [],
-   "scores": {
-    "low_pbr": 1.3,
-    "low_per": 13.8,
-    "financial_health": 2.5,
-    "insider_buying": 5.0,
-    "dividend_yield": 7.0,
-    "near_52w_low": 9.6
-   },
-   "total_score": 39.1,
    "rank": 19
   },
   {
@@ -1031,6 +1031,49 @@
    "rank": 3
   },
   {
+   "code": "011370",
+   "name": "서한",
+   "market": "KOSDAQ",
+   "price": 4000.0,
+   "shares": 20178973.0,
+   "market_cap": 80715892000.0,
+   "fin_year": 2025,
+   "current_assets": 839764831973.0,
+   "current_liabilities": 270178303636.0,
+   "total_liabilities": 692797708080.0,
+   "equity": 536829488203.0,
+   "net_income": [
+    28933183371.0,
+    13151917393.0,
+    49885509131.0
+   ],
+   "per": 2.789734228861325,
+   "pbr": 0.15035666589439958,
+   "debt_ratio": 129.05358653063058,
+   "current_ratio": 310.8187521616763,
+   "ncav": 146967123893.0,
+   "insider_net_shares": 579478.0,
+   "dividend_yield": null,
+   "low_52w": 667.0,
+   "high_52w": 5040.0,
+   "intrinsic_value": 21766.42308475684,
+   "margin_of_safety": 0.8162307153350692,
+   "buy_zone": true,
+   "fail_reasons": [
+    "부채비율 100% 초과"
+   ],
+   "scores": {
+    "low_pbr": 25.0,
+    "low_per": 17.2,
+    "financial_health": 4.4,
+    "insider_buying": 10.0,
+    "dividend_yield": 3.1,
+    "near_52w_low": 2.4
+   },
+   "total_score": 62.1,
+   "rank": 4
+  },
+  {
    "code": "092440",
    "name": "기신정기",
    "market": "KOSPI",
@@ -1071,7 +1114,7 @@
     "near_52w_low": 8.3
    },
    "total_score": 61.7,
-   "rank": 4
+   "rank": 5
   },
   {
    "code": "036000",
@@ -1114,7 +1157,7 @@
     "near_52w_low": 6.7
    },
    "total_score": 59.5,
-   "rank": 5
+   "rank": 6
   },
   {
    "code": "000850",
@@ -1157,49 +1200,6 @@
     "near_52w_low": 7.9
    },
    "total_score": 58.2,
-   "rank": 6
-  },
-  {
-   "code": "011370",
-   "name": "서한",
-   "market": "KOSDAQ",
-   "price": 4000.0,
-   "shares": 20178973.0,
-   "market_cap": 80715892000.0,
-   "fin_year": 2025,
-   "current_assets": 839764831973.0,
-   "current_liabilities": 270178303636.0,
-   "total_liabilities": 692797708080.0,
-   "equity": 536829488203.0,
-   "net_income": [
-    28933183371.0,
-    13151917393.0,
-    49885509131.0
-   ],
-   "per": 2.789734228861325,
-   "pbr": 0.15035666589439958,
-   "debt_ratio": 129.05358653063058,
-   "current_ratio": 310.8187521616763,
-   "ncav": 146967123893.0,
-   "insider_net_shares": 0,
-   "dividend_yield": null,
-   "low_52w": 667.0,
-   "high_52w": 5040.0,
-   "intrinsic_value": 21766.42308475684,
-   "margin_of_safety": 0.8162307153350692,
-   "buy_zone": true,
-   "fail_reasons": [
-    "부채비율 100% 초과"
-   ],
-   "scores": {
-    "low_pbr": 25.0,
-    "low_per": 17.2,
-    "financial_health": 4.4,
-    "insider_buying": 5.0,
-    "dividend_yield": 3.1,
-    "near_52w_low": 2.4
-   },
-   "total_score": 57.1,
    "rank": 7
   },
   {
@@ -1246,6 +1246,49 @@
    "rank": 8
   },
   {
+   "code": "052420",
+   "name": "오성첨단소재",
+   "market": "KOSDAQ",
+   "price": 8200.0,
+   "shares": 9742009.0,
+   "market_cap": 79884473800.0,
+   "fin_year": 2025,
+   "current_assets": 163794869947.0,
+   "current_liabilities": 30160352424.0,
+   "total_liabilities": 60384833726.0,
+   "equity": 282011153813.0,
+   "net_income": [
+    32375989819.0,
+    11957054690.0,
+    12011849160.0
+   ],
+   "per": 2.46739865704799,
+   "pbr": 0.2832670719576253,
+   "debt_ratio": 21.41221469773527,
+   "current_ratio": 543.0800928461989,
+   "ncav": 103410036221.0,
+   "insider_net_shares": 77039.0,
+   "dividend_yield": null,
+   "low_52w": 1265.0,
+   "high_52w": 13080.0,
+   "intrinsic_value": 34093.56065121932,
+   "margin_of_safety": 0.7594853736784241,
+   "buy_zone": true,
+   "fail_reasons": [
+    "순유동자산 2/3 초과"
+   ],
+   "scores": {
+    "low_pbr": 3.1,
+    "low_per": 20.3,
+    "financial_health": 13.1,
+    "insider_buying": 10.0,
+    "dividend_yield": 0.0,
+    "near_52w_low": 4.1
+   },
+   "total_score": 50.7,
+   "rank": 9
+  },
+  {
    "code": "081000",
    "name": "일진다이아",
    "market": "KOSPI",
@@ -1286,7 +1329,7 @@
     "near_52w_low": 8.8
    },
    "total_score": 50.0,
-   "rank": 9
+   "rank": 10
   },
   {
    "code": "023600",
@@ -1329,7 +1372,7 @@
     "near_52w_low": 7.0
    },
    "total_score": 48.9,
-   "rank": 10
+   "rank": 11
   },
   {
    "code": "014580",
@@ -1372,7 +1415,7 @@
     "near_52w_low": 8.5
    },
    "total_score": 47.3,
-   "rank": 11
+   "rank": 12
   },
   {
    "code": "016090",
@@ -1396,7 +1439,7 @@
    "debt_ratio": 13.503609428270714,
    "current_ratio": 436.3281657742086,
    "ncav": 110908531482.0,
-   "insider_net_shares": 0,
+   "insider_net_shares": 0.0,
    "dividend_yield": 4.5,
    "low_52w": 1369.0,
    "high_52w": 1900.0,
@@ -1415,49 +1458,6 @@
     "near_52w_low": 4.2
    },
    "total_score": 47.0,
-   "rank": 12
-  },
-  {
-   "code": "052420",
-   "name": "오성첨단소재",
-   "market": "KOSDAQ",
-   "price": 8200.0,
-   "shares": 9742009.0,
-   "market_cap": 79884473800.0,
-   "fin_year": 2025,
-   "current_assets": 163794869947.0,
-   "current_liabilities": 30160352424.0,
-   "total_liabilities": 60384833726.0,
-   "equity": 282011153813.0,
-   "net_income": [
-    32375989819.0,
-    11957054690.0,
-    12011849160.0
-   ],
-   "per": 2.46739865704799,
-   "pbr": 0.2832670719576253,
-   "debt_ratio": 21.41221469773527,
-   "current_ratio": 543.0800928461989,
-   "ncav": 103410036221.0,
-   "insider_net_shares": 0,
-   "dividend_yield": null,
-   "low_52w": 1265.0,
-   "high_52w": 13080.0,
-   "intrinsic_value": 34093.56065121932,
-   "margin_of_safety": 0.7594853736784241,
-   "buy_zone": true,
-   "fail_reasons": [
-    "순유동자산 2/3 초과"
-   ],
-   "scores": {
-    "low_pbr": 3.1,
-    "low_per": 20.3,
-    "financial_health": 13.1,
-    "insider_buying": 5.0,
-    "dividend_yield": 0.0,
-    "near_52w_low": 4.1
-   },
-   "total_score": 45.7,
    "rank": 13
   },
   {
