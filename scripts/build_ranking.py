@@ -26,7 +26,7 @@ from urllib.parse import unquote
 ROOT = Path(__file__).resolve().parent.parent
 KST = timezone(timedelta(hours=9))
 DART = "https://opendart.fss.or.kr/api"
-PRICE_API = "https://apis.data.go.kr/1160100/service/GetStockSecuritiesInfoService/getStockPriceInfo"
+PRICE_API = "https://apis.data.go.kr/1160100/GetStockSecuritiesInfoService_V2/getStockPriceInfo"
 
 
 # ---------------------------------------------------------------- helpers
@@ -268,17 +268,19 @@ def build(src: Sources, cfg: dict, today: date) -> dict:
             break
     if not rows:
         raise SystemExit("시세 데이터를 찾지 못했습니다 (최근 10일).")
+    print("시세 응답 필드:", sorted(rows[0].keys()))
     print(f"시세 기준일 {bas_dt}: {len(rows)}종목")
 
     stocks: dict[str, Stock] = {}
     for r in rows:
-        code = r.get("srtnCd", "")
-        if r.get("mrktCtg") not in ("KOSPI", "KOSDAQ") or not code:
+        code = str(r.get("srtnCd", "")).lstrip("A")
+        mkt = r.get("mrktCtg") or r.get("mrktCls")
+        if mkt not in ("KOSPI", "KOSDAQ") or not code:
             continue
         price, shares, cap = num(r.get("clpr")), num(r.get("lstgStCnt")), num(r.get("mrktTotAmt"))
         if not price or not shares or not cap:
             continue
-        stocks[code] = Stock(code, r.get("itmsNm", ""), r["mrktCtg"], r.get("isinCd", ""), price, shares, cap)
+        stocks[code] = Stock(code, r.get("itmsNm", ""), mkt, r.get("isinCd", ""), price, shares, cap)
 
     # 2) 1차 제외: 우선주·스팩·리츠·소형주
     for s in stocks.values():
