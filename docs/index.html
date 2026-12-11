@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>가치투자 랭킹</title>
+<title>가치종목 랭킹</title>
 <meta name="claude:search" content="한국 코스피·코스닥 종목을 가치투자 기준(저PBR, 저PER, 부채비율, 유동비율, 연속 흑자)으로 걸러 점수 순으로 보여 주는 표 형식 대시보드입니다. 순위, 현재가, 내재가치, 안전마진, 목표 매도가 등을 표로 보고 열 제목을 눌러 정렬합니다. 매수 후보와 관찰 목록 두 탭으로 된 주식 스크리너입니다.">
 <style>
   :root { --bg:#f7f7f5; --card:#fff; --ink:#1d1d1f; --mute:#6b6b70; --line:#e4e4e0; --head:#f0f0ec; --accent:#1f5fbf; --good:#1a7f4b; --bad:#c0392b; --warn:#b26a00; }
@@ -50,8 +50,8 @@
 </head>
 <body>
 <header>
-  <h1>가치투자 랭킹</h1>
-  <div class="sub">『가치투자의 비밀』 기준 · 코스피·코스닥 · <span id="when">불러오는 중…</span></div>
+  <h1>가치종목 랭킹</h1>
+  <div class="sub">코스피·코스닥 · <span id="when">불러오는 중…</span></div>
 </header>
 <main>
   <div id="banner"></div>
@@ -119,7 +119,7 @@ function detail(s) {
 
 function render() {
   const d = data, pd = String(d.price_date);
-  document.getElementById("when").textContent = `${pd.slice(0,4)}.${pd.slice(4,6)}.${pd.slice(6)} 종가 · ${d.financial_year}년 재무`;
+  document.getElementById("when").textContent = `${pd.slice(0,4)}.${pd.slice(4,6)}.${pd.slice(6)} 종가 기준`;
   document.getElementById("banner").innerHTML = d._sample ? '<div class="banner">샘플(가짜) 데이터입니다.</div>' : "";
   const buy = d.ranking.filter(s => s.buy_zone).length;
   document.getElementById("stats").innerHTML =
