@@ -1,0 +1,37 @@
+{
+  "_comment": "크리스토퍼 브라운 『가치투자의 비밀』 기준 (한국 시장 보정 제안안). 'profile'을 strict로 바꾸면 책 원문 수치를 씁니다.",
+  "profile": "strict",
+  "profiles": {
+    "proposal": {
+      "max_pbr": 1.0,
+      "max_per_vs_market_median": 0.6667,
+      "max_debt_ratio_pct": 100,
+      "min_current_ratio_pct": 150,
+      "min_profit_years": 3,
+      "min_market_cap_krw": 50000000000,
+      "require_price_below_two_thirds_ncav": false
+    },
+    "strict": {
+      "max_pbr": 1.0,
+      "max_per_vs_market_median": 0.6667,
+      "max_debt_ratio_pct": 100,
+      "min_current_ratio_pct": 200,
+      "min_profit_years": 3,
+      "min_market_cap_krw": 50000000000,
+      "require_price_below_two_thirds_ncav": true
+    }
+  },
+  "weights": {
+    "low_pbr": 25,
+    "low_per": 25,
+    "financial_health": 20,
+    "insider_buying": 10,
+    "dividend_yield": 10,
+    "near_52w_low": 10
+  },
+  "insider_lookback_days": 180,
+  "buy_margin_of_safety": 0.3333,
+  "top_n": 30,
+  "exclude_industry_prefixes": ["64", "65", "66"],
+  "exclude_name_keywords": ["스팩", "리츠", "기업인수목적"]
+}

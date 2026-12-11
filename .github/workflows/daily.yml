@@ -1,0 +1,27 @@
+name: daily-ranking
+on:
+  schedule:
+    - cron: "0 7 * * 1-5"   # 평일 16:00 KST (공공데이터 시세는 다음 영업일 오후 갱신)
+  workflow_dispatch: {}
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python scripts/build_ranking.py
+        env:
+          DART_API_KEY: ${{ secrets.DART_API_KEY }}
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+      - name: commit
+        run: |
+          git config user.name "ranking-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add docs/data
+          git diff --cached --quiet || git commit -m "랭킹 갱신 $(date +%F)"
+          git push
